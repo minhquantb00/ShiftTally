@@ -5,7 +5,7 @@ Mỗi file là thiết kế của một nghiệp vụ. Phần dùng chung (tách
 | Mã | Nghiệp vụ | Bước | Trạng thái |
 |---|---|:-:|---|
 | [DD-01](DD-01-factory-setup.md) | Cài đặt xưởng: line, ca, khung ghi, danh mục | 3, 7 | Phần dữ liệu: đã code |
-| [DD-02](DD-02-login-and-permissions.md) | Đăng nhập và phân quyền | 4 | Nháp |
+| [DD-02](DD-02-login-and-permissions.md) | Đăng nhập và phân quyền | 4 | Đã code, trừ phần quản lý người dùng (bước 7) |
 | [DD-03](DD-03-production-plan.md) | Kế hoạch và mục tiêu | 3, 7 | Phần dữ liệu: đã code |
 | [DD-04](DD-04-output-entry.md) | Nhập sản lượng, lý do chậm | 5 | Nháp |
 | [DD-05](DD-05-output-correction.md) | Sửa số đã nhập | 5 | Nháp |

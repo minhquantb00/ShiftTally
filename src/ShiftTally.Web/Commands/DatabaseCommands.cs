@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration.UserSecrets;
 using Npgsql;
 using ShiftTally.Data;
 using ShiftTally.Data.Development;
+using ShiftTally.Web.Security;
 
 namespace ShiftTally.Web.Commands;
 
@@ -75,9 +76,26 @@ public static class DatabaseCommands
         await DatabaseMigrator.MigrateAsync(connections.Owner);
         Console.WriteLine("2/3 Đã tạo các bảng.");
 
-        await SampleData.EnsureCreatedAsync(connections.Owner, DateOnly.FromDateTime(DateTime.Today));
-        Console.WriteLine("3/3 Đã có xưởng mẫu và kế hoạch hôm nay.");
+        var lines = await SampleData.EnsureCreatedAsync(
+            connections.Owner, DateOnly.FromDateTime(DateTime.Today), new SecretHasher().Hash);
+        Console.WriteLine("3/3 Đã có xưởng mẫu, người dùng mẫu và kế hoạch hôm nay.");
+        PrintSampleLogins(lines);
         return 0;
+    }
+
+    private static void PrintSampleLogins(IReadOnlyList<SampleLine> lines)
+    {
+        Console.WriteLine();
+        Console.WriteLine("Để thử, chạy: dotnet run --project src/ShiftTally.Web");
+        Console.WriteLine($"Tổ trưởng và QC (PIN {SampleData.Pin}):");
+
+        foreach (var line in lines)
+        {
+            Console.WriteLine($"  {line.Name}: http://localhost:5080/l/{line.QrToken}");
+        }
+
+        Console.WriteLine($"Quản đốc và quản lý (mật khẩu {SampleData.Password}): http://localhost:5080/login");
+        Console.WriteLine($"  Tên đăng nhập: {SampleData.SupervisorLogin} hoặc {SampleData.ManagerLogin}");
     }
 
     private static string ReadPassword()

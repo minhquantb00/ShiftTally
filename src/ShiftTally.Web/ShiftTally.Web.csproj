@@ -12,6 +12,11 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Trang HTML nằm trong chương trình để không ai mở được khi chưa qua kiểm tra quyền. -->
+    <EmbeddedResource Include="Html\*.html" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>

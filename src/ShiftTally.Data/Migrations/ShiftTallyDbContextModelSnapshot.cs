@@ -400,6 +400,104 @@ namespace ShiftTally.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ShiftTally.Core.Users.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("FactoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("factory_id");
+
+                    b.Property<int>("FailedAttempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("failed_attempts");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<DateTimeOffset?>("LockedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("locked_until");
+
+                    b.Property<string>("LoginName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("login_name");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("role");
+
+                    b.Property<string>("SecretHash")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("secret_hash");
+
+                    b.Property<int>("SessionVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("session_version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_users");
+
+                    b.HasAlternateKey("FactoryId", "Id")
+                        .HasName("ux_users_factory");
+
+                    b.HasIndex("LoginName")
+                        .IsUnique()
+                        .HasDatabaseName("ux_users_login_name");
+
+                    b.ToTable("users", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_users_login_name", "(role in ('Supervisor', 'FactoryManager')) = (login_name is not null)");
+
+                            t.HasCheckConstraint("ck_users_role", "role in ('TeamLeader', 'QualityController', 'Supervisor', 'FactoryManager')");
+                        });
+                });
+
+            modelBuilder.Entity("ShiftTally.Core.Users.UserLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("FactoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("factory_id");
+
+                    b.Property<Guid>("LineId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("line_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_lines");
+
+                    b.HasIndex("FactoryId", "LineId")
+                        .HasDatabaseName("ix_user_lines_line");
+
+                    b.HasIndex("FactoryId", "UserId", "LineId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_user_lines_line");
+
+                    b.ToTable("user_lines", (string)null);
+                });
+
             modelBuilder.Entity("ShiftTally.Core.Planning.ProductionPlan", b =>
                 {
                     b.HasOne("ShiftTally.Core.Setup.Factory", null)
@@ -526,6 +624,42 @@ namespace ShiftTally.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_time_slots_shift");
+                });
+
+            modelBuilder.Entity("ShiftTally.Core.Users.User", b =>
+                {
+                    b.HasOne("ShiftTally.Core.Setup.Factory", null)
+                        .WithMany()
+                        .HasForeignKey("FactoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_users_factory");
+                });
+
+            modelBuilder.Entity("ShiftTally.Core.Users.UserLine", b =>
+                {
+                    b.HasOne("ShiftTally.Core.Setup.Factory", null)
+                        .WithMany()
+                        .HasForeignKey("FactoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_lines_factory");
+
+                    b.HasOne("ShiftTally.Core.Setup.Line", null)
+                        .WithMany()
+                        .HasForeignKey("FactoryId", "LineId")
+                        .HasPrincipalKey("FactoryId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_lines_line");
+
+                    b.HasOne("ShiftTally.Core.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("FactoryId", "UserId")
+                        .HasPrincipalKey("FactoryId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_lines_user");
                 });
 
             modelBuilder.Entity("ShiftTally.Core.Planning.ProductionPlan", b =>

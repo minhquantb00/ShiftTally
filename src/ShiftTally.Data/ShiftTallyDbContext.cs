@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ShiftTally.Core;
 using ShiftTally.Core.Planning;
 using ShiftTally.Core.Setup;
+using ShiftTally.Core.Users;
 
 namespace ShiftTally.Data;
 
@@ -38,6 +39,10 @@ public sealed partial class ShiftTallyDbContext : DbContext
 
     public DbSet<SlotTarget> SlotTargets => Set<SlotTarget>();
 
+    public DbSet<User> Users => Set<User>();
+
+    public DbSet<UserLine> UserLines => Set<UserLine>();
+
     internal Guid? CurrentFactoryId => _factoryContext.FactoryId;
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) =>
@@ -57,6 +62,8 @@ public sealed partial class ShiftTallyDbContext : DbContext
         FilterByFactory<DefectType>(modelBuilder);
         FilterByFactory<ProductionPlan>(modelBuilder);
         FilterByFactory<SlotTarget>(modelBuilder);
+        FilterByFactory<User>(modelBuilder);
+        FilterByFactory<UserLine>(modelBuilder);
 
         UseSnakeCaseColumns(modelBuilder);
     }

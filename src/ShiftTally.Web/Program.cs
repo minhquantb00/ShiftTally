@@ -1,4 +1,5 @@
 using ShiftTally.Data;
+using ShiftTally.Web;
 using ShiftTally.Web.Commands;
 
 // Để chữ tiếng Việt hiện đúng trong cửa sổ lệnh Windows.
@@ -12,13 +13,12 @@ if (await DatabaseCommands.TryRunAsync(args, builder.Configuration, builder.Envi
 }
 
 var connectionString = DatabaseCommands.GetConnectionString(builder.Configuration, ConnectionNames.App);
-builder.Services.AddShiftTallyData(connectionString);
+builder.AddShiftTally(connectionString);
 
 var app = builder.Build();
 
 await DatabaseRoleGuard.EnsureRestrictedAsync(connectionString);
-
-app.MapGet("/", () => "ShiftTally đang chạy");
+app.UseShiftTally();
 
 app.Run();
 return 0;

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/css/app.css">
+  <title>Đăng nhập</title>
+  <script type="module" src="/js/login.js"></script>
+</head>
+<body>
+  <main class="panel">
+    <p class="product-name">ShiftTally</p>
+    <h1>Đăng nhập</h1>
+    <p class="hint">Dành cho quản đốc và quản lý xưởng. Tổ trưởng và QC quét mã QR dán tại line.</p>
+
+    <form id="login-form">
+      <label for="login-name">Tên đăng nhập</label>
+      <input id="login-name" name="loginName" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+
+      <label for="password">Mật khẩu</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+      <p id="message" class="message" role="alert"></p>
+      <button id="submit-button" class="primary-button" type="submit">Đăng nhập</button>
+    </form>
+  </main>
+</body>
+</html>

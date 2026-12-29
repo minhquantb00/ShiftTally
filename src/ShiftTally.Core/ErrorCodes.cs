@@ -4,6 +4,15 @@ namespace ShiftTally.Core;
 public static class ErrorCodes
 {
     public const string InvalidRequest = "INVALID_REQUEST";
+    public const string NotAuthenticated = "NOT_AUTHENTICATED";
+    public const string NotAllowed = "NOT_ALLOWED";
+    public const string NotFound = "NOT_FOUND";
+    public const string TooManyRequests = "TOO_MANY_REQUESTS";
+    public const string UnexpectedError = "UNEXPECTED_ERROR";
+
+    public const string QrNotValid = "QR_NOT_VALID";
+    public const string WrongCredentials = "WRONG_CREDENTIALS";
+    public const string AccountLocked = "ACCOUNT_LOCKED";
 
     public const string TimeSlotsOverlap = "TIME_SLOTS_OVERLAP";
     public const string InvalidBreakMinutes = "INVALID_BREAK_MINUTES";

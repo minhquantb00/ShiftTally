@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/css/app.css">
+  <title>Đăng nhập tại line</title>
+  <script type="module" src="/js/line-login.js"></script>
+</head>
+<body>
+  <main class="panel">
+    <p class="product-name">ShiftTally</p>
+    <h1 id="line-name" tabindex="-1">Đang tải…</h1>
+
+    <section id="user-step" hidden>
+      <h2>Bạn là ai?</h2>
+      <div id="user-list" class="user-list"></div>
+    </section>
+
+    <section id="pin-step" hidden>
+      <h2 id="pin-heading" tabindex="-1"></h2>
+      <div id="pin-dots" class="pin-dots" role="img" aria-label="Đã nhập 0 trên 6 số"></div>
+      <div id="pin-pad" class="pin-pad"></div>
+      <button id="back-button" class="link-button" type="button">Chọn tên khác</button>
+    </section>
+
+    <p id="message" class="message" role="alert"></p>
+    <button id="retry-button" class="secondary-button" type="button" hidden>Thử lại</button>
+  </main>
+</body>
+</html>

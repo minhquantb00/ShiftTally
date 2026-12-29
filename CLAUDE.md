@@ -132,6 +132,9 @@ document                 Nghiệp vụ, Detail Design, quy tắc code
 - Không gắn attribute EF Core vào class trong Core; cấu hình bằng `IEntityTypeConfiguration<T>` trong Data.
 - Không tạo repository chung bọc ngoài `DbContext`.
 - Web không chứa quy tắc nghiệp vụ; gọi sang Core.
+- Trong Web: `Features/<chức năng>` chứa API, `Security` chứa phiên và quyền, `Html` chứa trang (nhúng vào chương trình), `wwwroot` chứa CSS và JavaScript.
+- API mới mặc định bắt buộc đăng nhập; khai báo quyền bằng `RequirePermission(...)`.
+- Trang có Content-Security-Policy: không viết script hay style ngay trong HTML, không tải từ trang khác.
 - `ProjectStructureTests` kiểm tra Core không phụ thuộc Data và Web.
 
 ## 8. Dữ liệu [Đề xuất, chốt ở bước 3]
@@ -236,10 +239,10 @@ Cập nhật lần cuối: 29/12/2026.
 
 | Bước | Nội dung | Xong khi | Tình trạng |
 |---|---|---|---|
-| 1 | Tạo dự án | Trang chạy, kiểm thử đạt, có Git | Đã tạo khung; chờ chạy `dotnet test` và tạo Git |
-| 2 | Quy tắc trong Core | Kiểm thử R01-R15 thuộc phần Core đạt | Đã viết code và kiểm thử; chờ chủ dự án chạy `dotnet test`. R08, R12 và phần chống trùng của R10 nằm ở bước 3 vì cần database |
-| 3 | Database, migration, tách xưởng | Xưởng A không đọc được dữ liệu xưởng B | Đã viết: 9 bảng danh mục và kế hoạch, tách xưởng, kiểm thử. Chờ chủ dự án chạy `setup-dev` và `dotnet test`. Bảng người dùng, sản lượng, hàng lỗi tạo ở bước 4, 5, 9 |
-| 4 | Đăng nhập và quyền | Tổ trưởng không mở được trang quản lý | Chưa làm |
+| 1 | Tạo dự án | Trang chạy, kiểm thử đạt, có Git | Xong |
+| 2 | Quy tắc trong Core | Kiểm thử R01-R15 thuộc phần Core đạt | Xong phần không cần database. R08 và phần chống trùng của R10 làm cùng bảng sản lượng ở bước 5; R12 đã có ở bước 3 |
+| 3 | Database, migration, tách xưởng | Xưởng A không đọc được dữ liệu xưởng B | Xong: danh mục, kế hoạch, tách xưởng. Bảng sản lượng và hàng lỗi tạo ở bước 5 và 9 |
+| 4 | Đăng nhập và quyền | Tổ trưởng không mở được trang quản lý | Đã viết: đăng nhập QR + PIN, đăng nhập mật khẩu, kiểm quyền, hai màn hình. Chờ chủ dự án chạy thử |
 | 5 | Màn hình nhập, lý do chậm | Người mới nhập xong trong 15 giây | Chưa làm |
 | 6 | Nhập khi mất mạng | Tắt mạng nhập 10 lượt, bật lại đủ 10 | Chưa làm |
 | 7 | Trang quản lý | Khách tự thêm được line | Chưa làm |

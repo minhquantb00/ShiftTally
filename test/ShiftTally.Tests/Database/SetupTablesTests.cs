@@ -143,9 +143,9 @@ public class SetupTablesTests(DatabaseFixture database)
     [Fact]
     public async Task Sample_data_can_be_created_twice()
     {
-        await SampleData.EnsureCreatedAsync(database.OwnerConnectionString, Today);
-        await SampleData.EnsureCreatedAsync(database.OwnerConnectionString, Today);
-        await SampleData.EnsureCreatedAsync(database.OwnerConnectionString, Today.AddDays(1));
+        await SampleData.EnsureCreatedAsync(database.OwnerConnectionString, Today, secret => secret);
+        await SampleData.EnsureCreatedAsync(database.OwnerConnectionString, Today, secret => secret);
+        await SampleData.EnsureCreatedAsync(database.OwnerConnectionString, Today.AddDays(1), secret => secret);
 
         await using var context = database.CreateAppContext(SampleData.FactoryId);
         await using var transaction = await context.Database.BeginTransactionAsync();

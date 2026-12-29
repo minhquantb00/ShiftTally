@@ -162,7 +162,7 @@ public class FactoryIsolationTests(DatabaseFixture database)
             protectedByTable.Add(reader.GetString(0), reader.GetBoolean(1));
         }
 
-        Assert.Equal(9, protectedByTable.Count);
+        Assert.Equal(11, protectedByTable.Count);
         Assert.DoesNotContain(protectedByTable, table => !table.Value);
     }
 

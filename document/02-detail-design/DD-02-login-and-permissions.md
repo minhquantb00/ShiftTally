@@ -2,7 +2,7 @@
 
 | Trạng thái | Phiên bản | Cập nhật | Quy tắc liên quan |
 |---|---|---|---|
-| Nháp | 0.1 | 29/12/2026 | R12 |
+| Đã duyệt; đã code trừ các API quản lý người dùng (bước 7) | 0.2 | 29/12/2026 | R12 |
 
 ## 1. Mục đích và phạm vi
 Xác định ai đang dùng, thuộc xưởng nào, được làm gì; quản lý danh sách người dùng.
@@ -11,7 +11,7 @@ Không gồm: đăng nhập bằng Google hoặc Zalo, tự đăng ký tài kho�
 
 ## 2. Người dùng và điều kiện
 
-| Vai trò | Cách đăng nhập | Thời hạn phiên **[Đề xuất]** |
+| Vai trò | Cách đăng nhập | Thời hạn phiên |
 |---|---|---|
 | Tổ trưởng, QC | QR của line + chọn tên + PIN 6 số | 12 giờ |
 | Quản đốc, quản lý xưởng | Tên đăng nhập + mật khẩu | 12 giờ |
@@ -34,7 +34,7 @@ Bảng quyền đầy đủ: [01-overview.md mục 4](../01-business-overview/01
 
 | Tình huống | Cách xử lý |
 |---|---|
-| Sai PIN hoặc mật khẩu 5 lần liền | Khóa tài khoản đó 5 phút **[Đề xuất]** |
+| Sai PIN hoặc mật khẩu 5 lần liền | Khóa tài khoản đó 5 phút |
 | Quên PIN | Quản lý đặt PIN mới; phiên cũ hết hiệu lực |
 | Đổi tổ trưởng giữa ca | Bấm "Đổi người", chọn tên và nhập PIN |
 | Còn lượt chưa gửi khi đổi người | Giữ nguyên, xem DD-06 mục 4 |
@@ -55,7 +55,7 @@ Bảng quyền đầy đủ: [01-overview.md mục 4](../01-business-overview/01
 
 - `login_name` lưu chữ thường, duy nhất trên toàn hệ thống.
 - `secret_hash` tạo bằng `PasswordHasher` của ASP.NET Core. PIN chỉ có 1 triệu khả năng, nên giới hạn số lần thử là lớp bảo vệ chính.
-- Tăng `session_version` khi đổi PIN, đổi mật khẩu, đổi vai trò hoặc ngừng dùng. Mỗi yêu cầu so giá trị này với phiên.
+- Tăng `session_version` khi đổi PIN, đổi mật khẩu, đổi vai trò hoặc ngừng dùng. Mỗi yêu cầu so giá trị này với phiên, và kiểm tra lại: người dùng còn dùng, line còn dùng, tổ trưởng còn được giao line đó.
 
 ## 7. API
 
@@ -69,7 +69,7 @@ Bảng quyền đầy đủ: [01-overview.md mục 4](../01-business-overview/01
 | `GET`, `POST /api/users`, `PUT /api/users/{userId}` | Quản lý xưởng | Quản lý người dùng |
 | `PUT /api/users/{userId}/secret` | Quản lý xưởng | Đặt lại PIN hoặc mật khẩu |
 
-Ba API không cần đăng nhập có giới hạn số yêu cầu theo địa chỉ IP. Ngưỡng phải tính đến việc cả xưởng thường ra Internet bằng **một** IP.
+Ba API không cần đăng nhập có giới hạn số yêu cầu theo địa chỉ IP. Ngưỡng là 200 yêu cầu mỗi phút, vì cả xưởng thường ra Internet bằng **một** IP.
 
 ## 8. Xử lý ở máy chủ
 1. Tra QR hoặc tên đăng nhập bằng hai hàm ở [00-common-design.md mục 2](00-common-design.md), rồi đặt mã xưởng.
@@ -77,7 +77,8 @@ Ba API không cần đăng nhập có giới hạn số yêu cầu theo địa c
 3. Đang bị khóa thì từ chối, không kiểm tra PIN.
 4. Sai: tăng `failed_attempts` bằng một câu `UPDATE`, để nhiều lần thử đồng thời vẫn đếm đủ. Việc tăng này phải được commit dù đăng nhập thất bại.
 5. Đúng: đưa `failed_attempts` về 0, tạo phiên mới.
-6. Tên đăng nhập không tồn tại vẫn chạy một phép băm giả và trả cùng một lỗi, để không lộ tên nào có thật.
+6. Mỗi lần đăng nhập dùng một `DbContext` riêng, để người đang có phiên ở xưởng A vẫn quét được QR của xưởng B.
+7. Tên đăng nhập không tồn tại vẫn chạy một phép băm giả và trả cùng một lỗi, để không lộ tên nào có thật. Giới hạn đã biết: tên có thật sẽ báo khóa sau 5 lần sai, tên không có thật thì không.
 
 ## 9. Mã lỗi
 
@@ -86,6 +87,7 @@ Ba API không cần đăng nhập có giới hạn số yêu cầu theo địa c
 | `QR_NOT_VALID` | 404 | Mã QR không còn dùng. Báo quản lý xưởng. |
 | `WRONG_CREDENTIALS` | 401 | PIN chưa đúng / Tên đăng nhập hoặc mật khẩu chưa đúng |
 | `ACCOUNT_LOCKED` | 423 | Nhập sai nhiều lần. Thử lại sau {n} phút. |
+| `TOO_MANY_REQUESTS` | 429 | Có quá nhiều lượt đăng nhập. Đợi một phút rồi thử lại. |
 | `LOGIN_NAME_ALREADY_USED` | 409 | Tên đăng nhập đã có |
 | `LAST_MANAGER` | 409 | Xưởng phải còn ít nhất một quản lý |
 
@@ -107,5 +109,5 @@ Ba API không cần đăng nhập có giới hạn số yêu cầu theo địa c
 | Câu hỏi | Tạm dùng | Chặn code |
 |---|---|:-:|
 | Một tổ trưởng có phụ trách nhiều line không? | Có hỗ trợ, qua `user_lines` | Không |
-| PIN 4 hay 6 số? | 6 số | Không |
+| PIN 4 hay 6 số? | Đã chốt 6 số | Không |
 | Quản đốc phụ trách mọi line hay một nhóm line? | Mọi line trong xưởng | Không |
