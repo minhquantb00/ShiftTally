@@ -4,6 +4,12 @@
     <ProjectReference Include="..\ShiftTally.Core\ShiftTally.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Khai báo rõ để Data, Web và kiểm thử dùng cùng một bản EF Core. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.*" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.*" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

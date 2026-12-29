@@ -2,7 +2,7 @@
 
 | Trạng thái | Phiên bản | Cập nhật | Quy tắc liên quan |
 |---|---|---|---|
-| Nháp | 0.1 | 29/12/2026 | R03, R06, R12 |
+| Đã duyệt mục 6 (dữ liệu); phần còn lại Nháp | 0.2 | 29/12/2026 | R03, R06, R12 |
 
 ## 1. Mục đích và phạm vi
 Cho biết line nào chạy mã hàng nào, ca nào, mục tiêu bao nhiêu, và mỗi khung phải đạt bao nhiêu.

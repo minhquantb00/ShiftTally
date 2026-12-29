@@ -2,7 +2,7 @@
 
 | Trạng thái | Phiên bản | Cập nhật | Quy tắc liên quan |
 |---|---|---|---|
-| Nháp | 0.1 | 29/12/2026 | R03, R12 |
+| Đã duyệt mục 1 và 2; mục 3 đến 5 còn Nháp | 0.2 | 29/12/2026 | R03, R12 |
 
 ## 1. Cột chung
 
@@ -40,12 +40,14 @@ select set_config('app.factory_id', @factoryId, true);  -- true: chỉ có hiệ
 ```
 
 - Không có mã xưởng thì mọi truy vấn trả về rỗng.
-- EF Core có thêm global query filter theo `IFactoryContext.FactoryId`.
+- EF Core có thêm global query filter theo `FactoryContext.FactoryId`. Mã này chỉ đặt được một lần cho mỗi yêu cầu.
+- `FactoryTransactionInterceptor` tự gọi `set_config` khi transaction bắt đầu, nên code chức năng không phải tự gọi.
+- **Đọc dữ liệu cũng phải nằm trong transaction.** Đọc ngoài transaction thì trả về rỗng. `SaveChanges` luôn tự mở transaction (`AutoTransactionBehavior.Always`).
 - Khóa ngoại dùng `(factory_id, line_id)`, vì PostgreSQL không áp dụng RLS khi kiểm tra khóa ngoại.
 
 **Trước khi đăng nhập** chưa biết xưởng, nên RLS sẽ chặn hết. Chỉ hai hàm `security definer` do `shifttally_owner` sở hữu được phép tra cứu: `resolve_line_by_qr` và `resolve_user_by_login`. Mỗi hàm chỉ trả về các mã định danh, đặt cố định `search_path`, thu quyền của `public` và chỉ cấp cho `shifttally_app`.
 
-Đoạn SQL chính sách, hàm tra cứu theo QR và khóa ngoại kép ở trên đã chạy thử trên PostgreSQL 16; cần chạy lại trên bản 18 ở bước 3.
+Đoạn SQL chính sách, hàm tra cứu theo QR và khóa ngoại kép ở trên đã chạy thử trên PostgreSQL 16; các kiểm thử ở mục 6 kiểm tra lại trên bản PostgreSQL đang cài. `resolve_line_by_qr` và `resolve_user_by_login` tạo ở bước 4.
 
 ## 3. Thời gian
 

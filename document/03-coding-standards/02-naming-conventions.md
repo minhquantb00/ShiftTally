@@ -13,7 +13,7 @@
 | Loại | Kiểu | Đúng | Sai |
 |---|---|---|---|
 | Class, record, enum | PascalCase, danh từ số ít | `OutputEntry` | `OutputEntries` |
-| Interface | `I` + PascalCase | `IFactoryContext` | `FactoryContextInterface` |
+| Interface | `I` + PascalCase | `IReportExporter` | `ReportExporterInterface` |
 | Hàm | PascalCase, bắt đầu bằng động từ | `CalculateSlotTargets` | `SlotTargets` |
 | Hàm bất đồng bộ | Thêm `Async` | `SaveEntryAsync` | `SaveEntry` |
 | Property, hằng số | PascalCase | `ProductionDate`, `MaxPinAttempts` | `MAX_PIN_ATTEMPTS` |
@@ -71,7 +71,7 @@ test/ShiftTally.Tests/Output/SlowRuleTests.cs
 
 Tên ràng buộc phải đặt rõ ràng, vì code dựa vào tên này để biết lỗi trùng nào đã xảy ra.
 
-EF Core mặc định không tạo tên snake_case. Khai báo tên trong từng file `Configuration`; muốn dùng gói tự đổi tên thì hỏi trước.
+`ShiftTallyDbContext` tự đổi tên cột sang snake_case. Tên bảng, khóa, index và ràng buộc thì khai báo rõ trong từng file `Configuration`.
 
 ## 5. API
 

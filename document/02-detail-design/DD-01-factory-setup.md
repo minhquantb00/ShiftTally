@@ -2,7 +2,7 @@
 
 | Trạng thái | Phiên bản | Cập nhật | Quy tắc liên quan |
 |---|---|---|---|
-| Nháp | 0.1 | 29/12/2026 | R01, R02, R03, R12 |
+| Đã duyệt mục 6 (dữ liệu); phần còn lại Nháp | 0.2 | 29/12/2026 | R01, R02, R03, R12 |
 
 ## 1. Mục đích và phạm vi
 Khai báo những thứ phải có trước khi nhập số: line, ca, khung ghi, mã hàng, lý do chậm, loại lỗi.
@@ -46,6 +46,8 @@ Chỉ quản lý xưởng.
 - `day_offset`: 0 nếu khung **bắt đầu** cùng ngày sản xuất, 1 nếu bắt đầu vào ngày hôm sau.
 - `end_time` nhỏ hơn hoặc bằng `start_time` nghĩa là khung kết thúc vào ngày kế tiếp ngày nó bắt đầu.
 - Duy nhất: tên line trong xưởng, mã hàng trong xưởng, `qr_token` trên toàn hệ thống.
+- Tên khung chỉ duy nhất trong các khung **đang dùng** của ca, để đổi giờ Q1 bằng cách ngừng Q1 cũ và tạo Q1 mới.
+- `shifttally_app` không có quyền `DELETE` trên các bảng danh mục, nên R12 được database bảo đảm.
 - `qr_token` là chuỗi ngẫu nhiên ít nhất 128 bit, không phải `id`.
 - `factories` cũng bật RLS, so sánh theo `id`.
 

@@ -169,6 +169,8 @@ Bắt buộc có đủ hai lớp:
 - Ứng dụng kết nối bằng tài khoản thường, không phải superuser, không có `BYPASSRLS`, không phải chủ bảng. Migration dùng tài khoản khác.
 - Đặt mã xưởng cho PostgreSQL theo từng transaction, để kết nối dùng lại từ pool không mang mã của xưởng trước.
 - Không có mã xưởng thì truy vấn trả về rỗng, không trả về tất cả.
+- Đọc dữ liệu cũng phải mở transaction (`Database.BeginTransactionAsync`); đọc ngoài transaction trả về rỗng.
+- Bảng mới thuộc về xưởng phải có trong migration: bật RLS, chính sách `rls_<bảng>_factory` và cấp quyền cho `shifttally_app`.
 
 ## 9. Nhập khi mất mạng
 
@@ -221,11 +223,12 @@ Bắt buộc có đủ hai lớp:
 dotnet build
 dotnet test
 dotnet run --project src/ShiftTally.Web        # http://localhost:5080
+dotnet run --project src/ShiftTally.Web -- setup-dev   # máy mới: tạo tài khoản, bảng, xưởng mẫu
+dotnet run --project src/ShiftTally.Web -- migrate     # cập nhật các bảng
 dotnet ef migrations add <Name> --project src/ShiftTally.Data --startup-project src/ShiftTally.Web
-dotnet ef database update --project src/ShiftTally.Data --startup-project src/ShiftTally.Web
 ```
 
-Hai lệnh `dotnet ef` chỉ dùng được sau khi cài EF Core và có `ShiftTallyDbContext` (bước 3). Database phát triển tên là `shifttally`.
+`setup-dev` hỏi mật khẩu `postgres`, tự đặt mật khẩu cho `shifttally_owner` và `shifttally_app`, rồi lưu kết nối vào user-secrets. Database phát triển là `shifttally`; kiểm thử dùng `shifttally_test` và **dựng lại toàn bộ bảng ở đó mỗi lần chạy**.
 
 ## 12. Lộ trình và tình trạng
 
@@ -235,7 +238,7 @@ Cập nhật lần cuối: 29/12/2026.
 |---|---|---|---|
 | 1 | Tạo dự án | Trang chạy, kiểm thử đạt, có Git | Đã tạo khung; chờ chạy `dotnet test` và tạo Git |
 | 2 | Quy tắc trong Core | Kiểm thử R01-R15 thuộc phần Core đạt | Đã viết code và kiểm thử; chờ chủ dự án chạy `dotnet test`. R08, R12 và phần chống trùng của R10 nằm ở bước 3 vì cần database |
-| 3 | Database, migration, tách xưởng | Xưởng A không đọc được dữ liệu xưởng B | Chưa làm; chưa cài gói EF Core |
+| 3 | Database, migration, tách xưởng | Xưởng A không đọc được dữ liệu xưởng B | Đã viết: 9 bảng danh mục và kế hoạch, tách xưởng, kiểm thử. Chờ chủ dự án chạy `setup-dev` và `dotnet test`. Bảng người dùng, sản lượng, hàng lỗi tạo ở bước 4, 5, 9 |
 | 4 | Đăng nhập và quyền | Tổ trưởng không mở được trang quản lý | Chưa làm |
 | 5 | Màn hình nhập, lý do chậm | Người mới nhập xong trong 15 giây | Chưa làm |
 | 6 | Nhập khi mất mạng | Tắt mạng nhập 10 lượt, bật lại đủ 10 | Chưa làm |
